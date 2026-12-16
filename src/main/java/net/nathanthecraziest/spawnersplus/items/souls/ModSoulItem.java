@@ -1,99 +1,45 @@
 package net.nathanthecraziest.spawnersplus.items.souls;
-
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.EntityType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Rarity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.MobSpawnerEntry;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
-import net.nathanthecraziest.spawnersplus.blockentities.mobspawner.ModMobSpawnerLogic;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.nathanthecraziest.spawnersplus.blocks.ModBlocks;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
+import java.util.function.Consumer;
 
 public class ModSoulItem extends Item {
-
     private final EntityType<?> type;
-
-    public EntityType<?> getEntityType(@Nullable NbtCompound nbt) {
-        if (nbt != null && nbt.contains("EntityTag", 10)) {
-            NbtCompound nbtCompound = nbt.getCompound("EntityTag");
-            if (nbtCompound.contains("id", 8)) {
-                return (EntityType)EntityType.get(nbtCompound.getString("id")).orElse(this.type);
+    public ModSoulItem(Properties settings, EntityType<?> type) { super(settings.rarity(Rarity.UNCOMMON)); this.type = type; }
+    @Override public InteractionResult useOn(UseOnContext context) {
+        var world = context.getLevel();
+        var pos = context.getClickedPos();
+        if (!world.getBlockState(pos).is(ModBlocks.INACTIVE_SPAWNER)) return InteractionResult.PASS;
+        if (!world.isClientSide()) {
+            world.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
+            if (world.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
+                var data = context.getItemInHand().get(DataComponents.ENTITY_DATA);
+                if (data != null) spawner.setEntityData(data, world.getRandom());
+                else spawner.setEntityId(type, world.getRandom());
+                spawner.setChanged();
+                world.sendBlockUpdated(pos, spawner.getBlockState(), spawner.getBlockState(), 3);
+                world.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, pos);
+                context.getItemInHand().shrink(1);
+                world.playSound(null, pos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.NEUTRAL, 1f, 1f);
             }
         }
-
-        return this.type;
+        return InteractionResult.SUCCESS;
     }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.UNCOMMON;
-    }
-
-    @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-
-        World world = context.getWorld();
-        BlockPos blockPos = context.getBlockPos();
-        ItemStack itemStack = context.getStack();
-        BlockState blockState = world.getBlockState(blockPos);
-
-        if (world.getBlockState(blockPos).getBlock() == ModBlocks.INACTIVE_SPAWNER){
-
-            world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState());
-            MobSpawnerBlockEntity spawnerBlockEntity = new MobSpawnerBlockEntity(blockPos, Blocks.SPAWNER.getDefaultState());
-
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof MobSpawnerBlockEntity) {
-                MobSpawnerBlockEntity mobSpawnerBlockEntity = (MobSpawnerBlockEntity)blockEntity;
-                EntityType<?> entityType = this.getEntityType(itemStack.getNbt());
-                mobSpawnerBlockEntity.setEntityType(entityType, world.getRandom());
-                blockEntity.markDirty();
-                world.updateListeners(blockPos, blockState, blockState, 3);
-                world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
-                itemStack.decrement(1);
-
-                world.playSound(null, blockPos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.NEUTRAL, 1f, 1f);
-                context.getPlayer().swingHand(context.getHand());
-
-                return ActionResult.CONSUME;
-            }
-        }
-
-        return super.useOnBlock(context);
-    }
-
-    @Override
-    public boolean hasGlint(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(Text.translatable("item.spawnersplus.soul_item_tooltip").formatted(Formatting.GRAY));
-        super.appendTooltip(stack, world, tooltip, context);
-    }
-
-    public ModSoulItem(FabricItemSettings settings, EntityType<?> type) {
-        super(settings);
-        this.type = type;
+    @Override public boolean isFoil(ItemStack stack) { return true; }
+    @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                         Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.spawnersplus.soul_item_tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

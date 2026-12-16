@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "minecraft:heart_of_the_sea"
-    },
-    "S": {
-      "item": "spawnersplus:zombie_soul"
-    }
+    "#": "minecraft:nether_star",
+    "S": "spawnersplus:skeleton_soul"
   },
   "pattern": [
     "###",
@@ -15,7 +11,7 @@
   ],
   "result": {
     "count": 1,
-    "item": "spawnersplus:drowned_soul"
+    "id": "spawnersplus:wither_skeleton_soul"
   },
   "show_notification": true
 }

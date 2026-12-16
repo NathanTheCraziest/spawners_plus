@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.spawnersplus.soul_stealing"
+  },
+  "supported_items": "#minecraft:swords",
+  "weight": 5,
+  "max_level": 1,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

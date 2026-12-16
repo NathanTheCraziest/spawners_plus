@@ -1,21 +1,21 @@
 package net.nathanthecraziest.spawnersplus.blockentities.mobspawner;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.MobSpawnerEntry;
-import net.minecraft.world.MobSpawnerLogic;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.SpawnData;
+import net.minecraft.world.level.BaseSpawner;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public class ModMobSpawnerLogic extends MobSpawnerLogic {
+public class ModMobSpawnerLogic extends BaseSpawner {
 
 
     @Override
-    public void sendStatus(World world, BlockPos pos, int status) {
+    public void broadcastEvent(Level world, BlockPos pos, int status) {
 
     }
 
     @Override
-    public void setSpawnEntry(@Nullable World world, BlockPos pos, MobSpawnerEntry spawnEntry) {
-        super.setSpawnEntry(world, pos, spawnEntry);
+    public void setNextSpawnData(@Nullable Level world, BlockPos pos, SpawnData spawnEntry) {
+        super.setNextSpawnData(world, pos, spawnEntry);
     }
 }

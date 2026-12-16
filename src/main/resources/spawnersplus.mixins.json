@@ -2,12 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.nathanthecraziest.spawnersplus.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "SpawnerProofTotem"
   ],
-  "client": [
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
