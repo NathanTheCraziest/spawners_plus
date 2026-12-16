@@ -1,18 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "spawnersplus:spawner_fragment"
-    }
+    "#": "minecraft:powder_snow_bucket",
+    "S": "spawnersplus:skeleton_soul"
   },
   "pattern": [
     "###",
-    "# #",
+    "#S#",
     "###"
   ],
   "result": {
     "count": 1,
-    "item": "spawnersplus:inactive_spawner"
+    "id": "spawnersplus:stray_soul"
   },
   "show_notification": true
 }

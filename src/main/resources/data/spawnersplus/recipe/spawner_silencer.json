@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "minecraft:nether_star"
-    },
-    "S": {
-      "item": "spawnersplus:skeleton_soul"
-    }
+    "#": "spawnersplus:spawner_fragment",
+    "S": "minecraft:totem_of_undying"
   },
   "pattern": [
     "###",
@@ -15,7 +11,7 @@
   ],
   "result": {
     "count": 1,
-    "item": "spawnersplus:wither_skeleton_soul"
+    "id": "spawnersplus:spawner_silencer"
   },
   "show_notification": true
 }

@@ -1,34 +1,26 @@
 package net.nathanthecraziest.spawnersplus.mixin;
-
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.MobSpawnerLogic;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BaseSpawner;
+import net.minecraft.world.level.Level;
 import net.nathanthecraziest.spawnersplus.items.ModItems;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-@Mixin(MobSpawnerLogic.class)
+@Mixin(BaseSpawner.class)
 public class SpawnerProofTotem {
-
     @Shadow private int requiredPlayerRange;
-
-    @Inject(method = "isPlayerInRange", at = @At("HEAD"), cancellable = true)
-    private void disableSpawnerWithTotem(World world, BlockPos pos, CallbackInfoReturnable<Boolean> cir){
-        cir.cancel();
-        if(world.isPlayerInRange((double)pos.getX() + 0.5, (double)pos.getY() + 0.5, (double)pos.getZ() + 0.5, (double)this.requiredPlayerRange))
-        {
-            boolean isPlayerHoldingTotem = false;
-            for (PlayerEntity player: world.getPlayers()) {
-                if(world.getClosestPlayer(player, requiredPlayerRange).isHolding(ModItems.SPAWNER_SILENCER)){
-                    isPlayerHoldingTotem = true;
-                }
+    @Inject(method = "isNearPlayer", at = @At("HEAD"), cancellable = true)
+    private void disableSpawnerWithTotem(Level world, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        for (var player : world.players()) {
+            if (player.isAlive() && !player.isSpectator()
+                    && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)
+                       < (double) requiredPlayerRange * requiredPlayerRange
+                    && player.isHolding(ModItems.SPAWNER_SILENCER)) {
+                cir.setReturnValue(false);
+                return;
             }
-            cir.setReturnValue(!isPlayerHoldingTotem);
         }
     }
 }

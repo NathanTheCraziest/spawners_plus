@@ -9,17 +9,17 @@
           "children": [
             {
               "type": "minecraft:item",
-              "functions": [
+              "name": "spawnersplus:spawner_fragment",
+              "modifier": [
                 {
                   "enchantment": "minecraft:fortune",
                   "formula": "minecraft:ore_drops",
-                  "function": "minecraft:apply_bonus"
+                  "type": "minecraft:apply_bonus"
                 },
                 {
-                  "function": "minecraft:explosion_decay"
+                  "type": "minecraft:explosion_decay"
                 }
-              ],
-              "name": "spawnersplus:spawner_fragment"
+              ]
             }
           ]
         }
